@@ -51,7 +51,7 @@ const (
 	// so a long-running server does not accumulate them.
 	DefaultSessionTTL   = 30 * time.Minute
 	MaxFetchURLLength   = 8192
-	MaxSearchQueryRunes = 128
+	MaxSearchQueryRunes = 10000
 )
 
 // Transport is the MCP transport to serve.

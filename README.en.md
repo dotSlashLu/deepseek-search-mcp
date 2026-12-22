@@ -121,9 +121,9 @@ Logs always go to **stderr** (in stdio mode stdout is the protocol channel).
 
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `query` | string | ✅ | — | 1–128 characters; supports `site:` `-site:` `-term` `-"phrase"` `"exact phrase"` `lang:` `after:` `before:` |
+| `query` | string | ✅ | — | 1–10000 characters; supports `site:` `-site:` `-term` `-"phrase"` `"exact phrase"` `lang:` `after:` `before:` |
 | `count` | int | | 10 | 1–50 |
-| `ori_question` | string | | — | The user's original question, improves query understanding |
+| `ori_question` | string | | — | 1–10000 characters; the user's original question, improves query understanding |
 | `localization` | string | | — | IP address used to localize results; pass only when the user supplied one |
 | `need_content` | bool | | `false` | Also return each page body in the `content` field |
 | `max_content_chars` | int | | 4000 | ≥0, `0` means no limit |

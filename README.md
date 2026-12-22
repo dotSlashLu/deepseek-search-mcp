@@ -121,9 +121,9 @@ DEEPSEEK_API_KEY=sk-xxxx MCP_HTTP_AUTH_TOKEN=my-token \
 
 | 参数 | 类型 | 必填 | 默认 | 说明 |
 |---|---|---|---|---|
-| `query` | string | ✅ | — | 1–128 字符；支持 `site:` `-site:` `-term` `-"phrase"` `"exact phrase"` `lang:` `after:` `before:` |
+| `query` | string | ✅ | — | 1–10000 字符；支持 `site:` `-site:` `-term` `-"phrase"` `"exact phrase"` `lang:` `after:` `before:` |
 | `count` | int | | 10 | 1–50 |
-| `ori_question` | string | | — | 触发本次搜索的原始问题，可提升查询理解 |
+| `ori_question` | string | | — | 1–10000 字符；触发本次搜索的原始问题，可提升查询理解 |
 | `localization` | string | | — | 本地化用 IP，仅当用户给出时才传 |
 | `need_content` | bool | | `false` | 为 `true` 时每条结果附带网页正文 |
 | `max_content_chars` | int | | 4000 | ≥0，`0` 表示不限制正文长度 |

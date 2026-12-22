@@ -11,7 +11,7 @@ import (
 //
 // See https://api-docs.deepseek.com/api/search.
 type SearchRequest struct {
-	// Query must contain 1 to 128 Unicode characters and cannot be all
+	// Query must contain 1 to 10000 Unicode characters and cannot be all
 	// whitespace. Supports the operators site:, -site:, -term, -"phrase",
 	// "exact phrase", lang:, after: and before:.
 	Query string `json:"query"`
@@ -19,6 +19,7 @@ type SearchRequest struct {
 	// "let the API decide" (default 10).
 	Count int `json:"count,omitempty"`
 	// OriQuestion is the user's original question that triggered the search.
+	// When set it may contain 1 to 10000 Unicode characters.
 	OriQuestion string `json:"ori_question,omitempty"`
 	// Localization is an optional IP address used to localize results.
 	Localization string `json:"localization,omitempty"`
