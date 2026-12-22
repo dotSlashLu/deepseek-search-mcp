@@ -43,7 +43,7 @@
 `internal/mcpserver/schema.go` 的做法是「**推断 + 打补丁**」：先用 `jsonschema-go` 从 Go 结构体推断 schema（类型、required、描述），再补上推断表达不了的约束。
 
 - **为什么不用手写 JSON Schema**：手写容易和 Go 类型脱节，改一个字段要改两处、错了会直接拒绝所有调用。
-- **为什么要补**：SDK 的类型推断只把 `jsonschema` struct tag 当 description 用，required 只由 `omitempty` 决定（`jsonschema-go` 的 `infer.go`），因此 `count` 的 1–50、`query` 的 128 字符上限这些**边界不会自动出现**。补上后客户端可以本地拒绝（我们这边也会拒），少一次往返。
+- **为什么要补**：SDK 的类型推断只把 `jsonschema` struct tag 当 description 用，required 只由 `omitempty` 决定（`jsonschema-go` 的 `infer.go`），因此 `count` 的 1–50、`query` 的 10000 字符上限这些**边界不会自动出现**。补上后客户端可以本地拒绝（我们这边也会拒），少一次往返。
 - **默认值靠 schema 的 `default` 注入**：SDK 在解析入参时会应用 schema 默认值，所以 `count` 省略即 10、`max_content_chars` 省略即 4000，处理器不用再写一遍「没传就取默认」。
 - **`MaxContentChars` 为什么是指针**：需要区分「省略」（schema 默认 4000）和「显式传 0」（不限制）。指针类型会被推断成 `["null","integer"]`，所以补丁里归一化成 `integer`。处理器仍保留「nil → 4000」的兜底，万一某个客户端路径没走默认值注入，也不会把整页正文倒进上下文。
 

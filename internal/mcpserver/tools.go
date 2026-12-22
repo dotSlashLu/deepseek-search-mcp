@@ -23,9 +23,9 @@ const defaultMaxContentChars = 4000
 
 // searchInput is the argument schema of the deepseek_search tool.
 type searchInput struct {
-	Query        string `json:"query" jsonschema:"the search query, 1 to 128 characters; operators: site:, -site:, -term, -\"phrase\", \"exact phrase\", lang:, after:, before:"`
+	Query        string `json:"query" jsonschema:"the search query, 1 to 10000 characters; operators: site:, -site:, -term, -\"phrase\", \"exact phrase\", lang:, after:, before:"`
 	Count        int    `json:"count,omitempty" jsonschema:"how many results to return, 1 to 50; defaults to 10"`
-	OriQuestion  string `json:"ori_question,omitempty" jsonschema:"the user's original question that led to this search; improves query understanding"`
+	OriQuestion  string `json:"ori_question,omitempty" jsonschema:"the user's original question that led to this search, 1 to 10000 characters; improves query understanding"`
 	Localization string `json:"localization,omitempty" jsonschema:"IP address used to localize results; pass it only when the user supplied one, never guess"`
 	NeedContent  bool   `json:"need_content,omitempty" jsonschema:"true also returns each page body in the content field; leave false unless the body itself is needed"`
 	// MaxContentChars is a pointer so the handler can tell an omitted value

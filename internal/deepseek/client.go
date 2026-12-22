@@ -31,8 +31,9 @@ const (
 
 // Limits.
 const (
-	// MaxQueryRunes is the documented maximum length of a search query.
-	MaxQueryRunes = 128
+	// MaxQueryRunes is the documented maximum length of a search query or
+	// original question.
+	MaxQueryRunes = 10000
 	// MinCount and MaxCount bound the search count parameter.
 	MinCount = 1
 	MaxCount = 50

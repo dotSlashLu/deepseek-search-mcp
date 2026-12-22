@@ -148,7 +148,8 @@ func TestToolSchemaBounds(t *testing.T) {
 	search := schemaObject(t, tools["deepseek_search"].InputSchema)
 	fetch := schemaObject(t, tools["deepseek_fetch"].InputSchema)
 
-	assertBound(t, "search query maxLength", search, "query", "maxLength", float64(deepseek.MaxQueryRunes))
+	assertBound(t, "search query maxLength", search, "query", "maxLength", float64(10000))
+	assertBound(t, "search ori_question maxLength", search, "ori_question", "maxLength", float64(10000))
 	assertBound(t, "search count minimum", search, "count", "minimum", float64(deepseek.MinCount))
 	assertBound(t, "search count maximum", search, "count", "maximum", float64(deepseek.MaxCount))
 	assertBound(t, "search count default", search, "count", "default", float64(10))
@@ -412,6 +413,8 @@ func TestSearchToolValidation(t *testing.T) {
 	}{
 		{"missing query", map[string]any{}},
 		{"empty query", map[string]any{"query": "  "}},
+		{"query too long", map[string]any{"query": strings.Repeat("字", deepseek.MaxQueryRunes+1)}},
+		{"ori_question too long", map[string]any{"query": "q", "ori_question": strings.Repeat("字", deepseek.MaxQueryRunes+1)}},
 		{"count out of range", map[string]any{"query": "q", "count": 51}},
 	}
 	for _, tc := range tests {
@@ -430,6 +433,29 @@ func TestSearchToolValidation(t *testing.T) {
 				t.Error("validation error carries no message")
 			}
 		})
+	}
+}
+
+func TestSearchToolAcceptsDocumentedMaxLengthInputs(t *testing.T) {
+	api := &fakeAPI{}
+	session := connect(t, api)
+	// Use multi-byte runes so the boundary is measured in characters, not bytes.
+	maxText := strings.Repeat("字", 10000)
+	res, err := session.CallTool(context.Background(), &mcp.CallToolParams{
+		Name:      "deepseek_search",
+		Arguments: map[string]any{"query": maxText, "ori_question": maxText},
+	})
+	if err != nil {
+		t.Fatalf("CallTool: %v", err)
+	}
+	if res.IsError {
+		t.Fatalf("IsError = true for documented maximum lengths: %s", toolText(t, res))
+	}
+	if api.lastSearch.Query != maxText {
+		t.Errorf("forwarded query has %d runes, want 10000", len([]rune(api.lastSearch.Query)))
+	}
+	if api.lastSearch.OriQuestion != maxText {
+		t.Errorf("forwarded ori_question has %d runes, want 10000", len([]rune(api.lastSearch.OriQuestion)))
 	}
 }
 

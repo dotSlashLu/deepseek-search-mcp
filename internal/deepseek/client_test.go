@@ -112,6 +112,32 @@ func TestSearchEmptyResultsIsNotAnError(t *testing.T) {
 	}
 }
 
+func TestSearchQueryAcceptsDocumentedMaximum(t *testing.T) {
+	const documentedMax = 10000
+	if MaxQueryRunes != documentedMax {
+		t.Fatalf("MaxQueryRunes = %d, want the documented limit %d", MaxQueryRunes, documentedMax)
+	}
+	var gotQuery string
+	client := newTestClient(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		var body struct {
+			Query string `json:"query"`
+		}
+		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+			t.Errorf("decode request: %v", err)
+		}
+		gotQuery = body.Query
+		_, _ = w.Write([]byte(`{"results":[]}`))
+	}))
+	// Use multi-byte runes so the limit is checked in characters, not bytes.
+	query := strings.Repeat("字", documentedMax)
+	if _, err := client.Search(context.Background(), SearchRequest{Query: query}); err != nil {
+		t.Fatalf("Search() rejected a %d-rune query: %v", documentedMax, err)
+	}
+	if gotQuery != query {
+		t.Errorf("forwarded query has %d runes, want %d", len([]rune(gotQuery)), documentedMax)
+	}
+}
+
 func TestSearchInputValidation(t *testing.T) {
 	var calls int32
 	client := newTestClient(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
